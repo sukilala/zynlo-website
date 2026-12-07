@@ -401,6 +401,10 @@ footer { background: #09060f; color: #eae4f4; padding: 2.75rem 1.25rem; }
 .foot-cols p { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: #e9d5ff; margin-bottom: .75rem; font-weight: 700; }
 .foot-cols a { display: block; color: #f7f4fc; font-size: .94rem; margin: .45rem 0; overflow-wrap: anywhere; }
 .foot-cols a:hover { color: var(--zynlo-light); }
+.foot-address {
+  margin: 0; max-width: 36rem; color: inherit; font-style: normal;
+  font-size: inherit; line-height: 1.45;
+}
 .social { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin-top: 1rem; }
 .social a {
   display: inline-flex; align-items: center; gap: .45rem;
@@ -487,7 +491,8 @@ html.js .sticky.is-on { transform: none; visibility: visible; }
   .grid-4 { grid-template-columns: repeat(4, 1fr); }
   .prices { grid-template-columns: repeat(3, 1fr); }
   .foot-top { flex-direction: row; justify-content: space-between; align-items: flex-start; }
-  .foot-bot { flex-direction: row; justify-content: space-between; }
+  .foot-bot { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
+  .foot-address { flex: 1 0 100%; min-width: 100%; max-width: none; }
   .hero-copy { text-align: left; }
   .hero-copy .lead { margin-right: auto; }
   .hero-cta { justify-content: flex-start; }
