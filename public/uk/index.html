@@ -36,19 +36,73 @@
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": ["ProfessionalService", "LocalBusiness", "Organization"],
       "@id": "https://www.zynlo.lk/#organization",
-      "name": "Zynlo Technologies (PVT) LTD",
-      "alternateName": "Zynlo",
+      "name": "Zynlo",
+      "legalName": "Zynlo Technologies (PVT) LTD",
+      "alternateName": "Zynlo Technologies (PVT) LTD",
       "url": "https://www.zynlo.lk/",
-      "logo": "https://www.zynlo.lk/logo.png",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.zynlo.lk/logo.png",
+        "width": 400,
+        "height": 97
+      },
+      "image": "https://www.zynlo.lk/og.png",
       "email": "hello@zynlo.lk",
       "telephone": "+94723589231",
-      "address": { "@type": "PostalAddress", "addressLocality": "Colombo", "addressCountry": "LK" },
+      "description": "Zynlo is the brand of Zynlo Technologies (PVT) LTD, a human calling and customer response company in Rajagiriya, Colombo, Sri Lanka. Open 24 hours. Services are UK B2B appointment setting, and WhatsApp and phone support for Sri Lankan businesses.",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "No 234/4, 1F & 2F, Sri Jayawardhanapura Mawatha",
+        "addressLocality": "Rajagiriya",
+        "addressRegion": "Western Province",
+        "postalCode": "10100",
+        "addressCountry": "LK"
+      },
+      "openingHours": "Mo-Su 00:00-23:59",
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "opens": "00:00",
+        "closes": "23:59"
+      },
+      "areaServed": [
+        { "@type": "Country", "name": "Sri Lanka" },
+        { "@type": "Country", "name": "United Kingdom" }
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "telephone": "+94723589231",
+          "email": "hello@zynlo.lk",
+          "contactType": "customer service",
+          "url": "https://wa.me/94723589231",
+          "availableLanguage": ["English", "Sinhala", "Tamil"],
+          "areaServed": ["LK", "GB"]
+        },
+        {
+          "@type": "ContactPoint",
+          "telephone": "+94117228381",
+          "contactType": "customer service",
+          "availableLanguage": ["English", "Sinhala", "Tamil"],
+          "areaServed": "LK"
+        }
+      ],
       "sameAs": [
         "https://www.facebook.com/zynlosupport",
-        "https://www.linkedin.com/company/zynlo-lk/"
+        "https://www.linkedin.com/company/zynlo-lk/",
+        "https://wa.me/94723589231"
       ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.zynlo.lk/uk#webpage",
+      "url": "https://www.zynlo.lk/uk",
+      "name": "UK B2B Appointment Setting | Zynlo",
+      "isPartOf": { "@id": "https://www.zynlo.lk/#website" },
+      "about": { "@id": "https://www.zynlo.lk/#organization" },
+      "inLanguage": "en-GB"
     },
     {
       "@type": "Service",
@@ -430,13 +484,15 @@
           <p>Contact</p>
           <a href="mailto:hello@zynlo.lk">hello@zynlo.lk</a>
           <a href="tel:+94723589231">+94 72 358 9231</a>
+          <a href="tel:+94117228381">+94 11 722 8381</a>
           <a href="https://www.zynlo.lk">www.zynlo.lk</a>
         </div>
       </div>
     </div>
     <div class="foot-bot">
       <span>© 2026 Zynlo Technologies (PVT) LTD. All rights reserved.</span>
-      <span>Colombo · Live UK business hours · NDA-backed</span>
+      <span>Live UK business hours · NDA-backed</span>
+      <address class="foot-address">No 234/4, 1F &amp; 2F, Sri Jayawardhanapura Mawatha, Rajagiriya 10100, Sri Lanka</address>
     </div>
   </div>
 </footer>
