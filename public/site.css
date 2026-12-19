@@ -396,8 +396,9 @@ html.js .sticky.is-on { transform: none; visibility: visible; }
 .prose p { margin: .7rem 0; }
 .prose ul { margin: .35rem 0 .9rem 1.15rem; }
 .prose li { margin: .3rem 0; }
-.prose a.btn-pill { color: #fff; text-decoration: none; }
-.prose a.btn-ghost { color: var(--ink); }
+.prose a.btn-primary { color: #fff; text-decoration: none; }
+.prose a.btn-ghost { color: var(--ink); text-decoration: none; }
+.prose a.btn-ghost:hover { background: var(--ink); color: var(--white); }
 .prose .kicker { font-size: .92rem; font-weight: 600; color: var(--plum); margin-bottom: .55rem; }
 .prose .updated { color: var(--muted); margin-bottom: 1rem; }
 .not-found { text-align: left; }
