@@ -15,6 +15,9 @@
 /sl
   Cache-Control: public, max-age=300
 
+/about
+  Cache-Control: public, max-age=300
+
 /privacy
   Cache-Control: public, max-age=300
 

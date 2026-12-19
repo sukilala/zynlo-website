@@ -7,6 +7,7 @@ The custom domain is attached in the Cloudflare dashboard. `wrangler.jsonc` does
 ## Pages
 
 - `/` brand hub, with routes to the two offers
+- `/about` who Zynlo is, how the Colombo team works, and how to reach us
 - `/uk` UK B2B appointment setting (pricing discussed case by case)
 - `/sl` Sri Lanka 24/7 WhatsApp and call support
 - `/privacy`, `/terms`
@@ -20,7 +21,7 @@ npm test
 npm run dev
 ```
 
-Local checks worth making: `/`, `/uk`, `/sl`, `/privacy`, `/terms`, `/signature-logo.png`, an unknown path (custom 404 with status 404), and `POST /api/enquiry`.
+Local checks worth making: `/`, `/about`, `/uk`, `/sl`, `/privacy`, `/terms`, `/signature-logo.png`, an unknown path (custom 404 with status 404), and `POST /api/enquiry`.
 
 Copy `.dev.vars.example` to `.dev.vars` if you want local sends to reach Resend. Without `RESEND_API_KEY`, the enquiry route returns a clear error and the form tells the visitor to email or WhatsApp instead.
 
