@@ -18,6 +18,9 @@
 /about
   Cache-Control: public, max-age=300
 
+/case-studies/cc-express
+  Cache-Control: public, max-age=300
+
 /privacy
   Cache-Control: public, max-age=300
 

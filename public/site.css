@@ -264,7 +264,8 @@ h4 { font-size: .98rem; font-weight: 700; }
 .band { background: linear-gradient(180deg, var(--surface), var(--zynlo-bg)); }
 table { width: 100%; border-collapse: collapse; min-width: 640px; }
 .table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--border); border-radius: 1.25rem; background: var(--surface); }
-.table-wrap + .grid-2 { margin-top: 1.5rem; }
+.table-wrap + .grid-2,
+.grid-3 + .grid-2 { margin-top: 1.5rem; }
 th, td { padding: 1.1rem 1.25rem; text-align: left; font-size: .96rem; }
 th { background: var(--elevated); font-weight: 700; color: var(--ink); }
 th.last { background: var(--zynlo-deep); color: #fff; }

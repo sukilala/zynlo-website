@@ -26,7 +26,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // /about, /uk, /sl, /privacy and /terms are folder index files, served without a trailing slash.
+    // /about, /case-studies/cc-express, /uk, /sl, /privacy and /terms are folder index files, served without a trailing slash.
     "html_handling": "drop-trailing-slash",
     "run_worker_first": ["/api/*"]
   }
