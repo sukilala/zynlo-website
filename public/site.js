@@ -31,16 +31,6 @@
     });
   }
 
-  var sticky = document.querySelector(".sticky");
-  var hero = document.querySelector(".hero");
-  if (sticky && hero) {
-    var syncSticky = function () {
-      sticky.classList.toggle("is-on", hero.getBoundingClientRect().bottom < 120);
-    };
-    syncSticky();
-    window.addEventListener("scroll", syncSticky, { passive: true });
-  }
-
   var audit = document.getElementById("auditForm");
   if (audit) {
     audit.addEventListener("submit", function (event) {
