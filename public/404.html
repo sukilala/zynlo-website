@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Page not found | Zynlo</title>
 <meta name="description" content="That page is not on www.zynlo.lk. The UK appointment setting page and the Sri Lanka support page are still here." />
-<meta name="theme-color" content="#100e0c" />
+<meta name="theme-color" content="#0f0818" />
 <meta name="robots" content="noindex" />
 <meta property="og:site_name" content="Zynlo" />
 <meta property="og:locale" content="en_GB" />
@@ -28,6 +28,8 @@
 <link rel="apple-touch-icon" sizes="480x480" href="/apple-touch-icon-480.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
+<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/inter-800.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/site.css" />
 </head>
 <body>
@@ -38,8 +40,9 @@
     <div class="nav-links">
       <a href="/">Home</a>
       <a href="/about">About</a>
-      <a href="/uk">UK appointment setting</a>
-      <a href="/sl">Sri Lanka support</a>
+      <a href="/uk">UK</a>
+      <a href="/sl">Sri Lanka</a>
+      <a href="/#contact" class="btn-pill nav-cta">Talk to us</a>
     </div>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M2 4.5h14M2 9h14M2 13.5h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   </div>
@@ -47,8 +50,9 @@
 <div class="mobile-menu" id="mobileMenu" hidden>
   <a href="/">Home</a>
   <a href="/about">About</a>
-  <a href="/uk">UK appointment setting</a>
-  <a href="/sl">Sri Lanka support</a>
+  <a href="/uk">UK</a>
+  <a href="/sl">Sri Lanka</a>
+  <a href="/#contact" class="btn-pill btn-primary">Talk to us</a>
 </div>
 <main id="main" class="page">
   <div class="prose not-found">
@@ -66,7 +70,7 @@
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <img class="foot-logo" src="/logo.png" alt="Zynlo" width="400" height="97" />
+        <img class="foot-logo" src="/logo-white.png" alt="Zynlo" width="400" height="97" />
         <p class="foot-blurb">Human calling and customer response from Colombo, Sri Lanka.</p>
         <div class="social">
           <a href="https://www.facebook.com/zynlosupport" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M14.5 8.5V6.4c0-.7.5-1 1.2-1H18V2.2h-2.6C12.6 2.2 11 3.9 11 6.6v1.9H8.5V12H11v9.5h3.4V12h2.7l.6-3.5h-3.3z"/></svg> Facebook</a>
@@ -75,27 +79,32 @@
       </div>
       <div class="foot-cols">
         <div>
-          <p>Markets</p>
-          <a href="/uk">UK appointment setting</a>
-          <a href="/sl">Sri Lanka support</a>
-        </div>
-        <div>
           <p>Company</p>
           <a href="/">Home</a>
           <a href="/about">About</a>
+          <a href="/uk">UK</a>
+          <a href="/sl">Sri Lanka</a>
+          <a href="/case-studies/cc-express">CC Express</a>
           <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Terms &amp; Conditions</a>
+        </div>
+        <div>
+          <p>Contact</p>
           <a href="mailto:hello@zynlo.lk">hello@zynlo.lk</a>
           <a href="tel:+94723589231">+94 72 358 9231</a>
+          <a href="https://wa.me/94723589231">WhatsApp</a>
+          <a href="https://g.page/r/CQ2stalYjz5xEBM/review" target="_blank" rel="noopener noreferrer">Google reviews</a>
+          <a href="https://www.zynlo.lk">www.zynlo.lk</a>
         </div>
       </div>
     </div>
     <div class="foot-bot">
       <span>© 2026 Zynlo Technologies (PVT) LTD. All rights reserved.</span>
+      <span>NDA-backed</span>
       <address class="foot-address">No 234/4, 1F &amp; 2F, Sri Jayawardenepura Mawatha, Rajagiriya, Sri Jayawardenepura Kotte 10100, Sri Lanka</address>
     </div>
   </div>
 </footer>
-<script src="/site.js"></script>
+<script src="/site.js" defer></script>
 </body>
 </html>
