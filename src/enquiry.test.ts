@@ -213,6 +213,22 @@ describe("static assets", () => {
     assert.match(terms, /£705 per seat per month/);
     assert.match(terms, /£352\.50 per seat/);
   });
+
+  it("publishes the approved UK data-handling list without extra compliance claims", () => {
+    const uk = fs.readFileSync(path.resolve(import.meta.dirname, "../public/uk/index.html"), "utf8");
+    assert.match(uk, /id="data"/);
+    assert.match(uk, /How we handle your data\./);
+    assert.match(uk, /We sign a Data Processing Agreement before any work starts, and act only on your instructions\./);
+    assert.match(uk, /Transfers outside the UK are covered by the UK's standard contract terms \(IDTA or UK Addendum\)\./);
+    assert.match(uk, /We only call data you've screened against TPS and CTPS, and we stop calling anyone who asks, straight away\./);
+    assert.match(uk, /Calls are recorded with notice, and recordings are deleted when you ask or when the agreed retention period ends\./);
+    assert.match(uk, /Your data lives in our CRM on Google Cloud, encrypted in transit and at rest\. Only approved staff can sign in, each with their own login and role\./);
+    assert.match(uk, /Every agent signs an NDA and is trained on data protection\./);
+    assert.match(uk, /If anything goes wrong, we tell you within 24 hours so you can meet your 72-hour ICO deadline\./);
+    assert.equal(/GDPR compliant/i.test(uk), false);
+    assert.equal(/end-to-end encryption/i.test(uk), false);
+    assert.equal(/ISO 27001|SOC 2|certified/i.test(uk), false);
+  });
 });
 
 describe("POST /api/enquiry", () => {
