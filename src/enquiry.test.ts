@@ -309,6 +309,35 @@ describe("Turnstile", () => {
     });
   });
 
+  it("tells a no-JavaScript visitor to use WhatsApp when verification cannot run", async () => {
+    const uk = fs.readFileSync(path.resolve(import.meta.dirname, "../public/uk/index.html"), "utf8");
+    assert.match(uk, /Without JavaScript, use WhatsApp and include your name, company, and a phone or email/);
+    assert.equal(uk.includes("This form still sends if JavaScript is off"), false);
+
+    const response = await worker.fetch(
+      new Request("https://www.zynlo.lk/api/enquiry", {
+        method: "POST",
+        headers: {
+          "content-type": "application/x-www-form-urlencoded",
+          origin: "https://www.zynlo.lk",
+        },
+        body: new URLSearchParams({
+          name: "Amelia Clarke",
+          company: "Northshore Solar",
+          phone: "+94 72 358 9231",
+          hp: "",
+        }),
+      }) as Parameters<NonNullable<typeof worker.fetch>>[0],
+      { TURNSTILE_SECRET_KEY: "test-secret" } as Env,
+    );
+    assert.equal(response.status, 400);
+    const html = await response.text();
+    assert.match(html, /<h1>Please use WhatsApp<\/h1>/);
+    assert.match(html, /Use WhatsApp and include your name, company, and what you need/);
+    assert.match(html, /href="https:\/\/wa\.me\/94723589231"/);
+    assert.equal(html.includes("Please complete the verification check"), false);
+  });
+
   it("rejects a failed token after Siteverify", async () => {
     const calls: { url: string; body: string }[] = [];
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
