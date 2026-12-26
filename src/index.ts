@@ -51,7 +51,7 @@ function htmlPage(title: string, heading: string, message: string, status: numbe
 <meta name="robots" content="noindex" />
 <title>${title}</title>
 <link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="stylesheet" href="/site.css" />
+<link rel="stylesheet" href="/site.css?v=876986bcf522" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -186,7 +186,7 @@ async function handleEnquiry(request: Request, env: Env): Promise<Response> {
   const unavailable = delivery === "missing";
   log(unavailable ? "missing_secret" : "delivery_failed");
   const message = "We couldn't send this from the site just now. Use WhatsApp and include your name, company, and what you need.";
-  return fail(request, unavailable ? 503 : 502, message, "Please email us directly");
+  return fail(request, unavailable ? 503 : 502, message, "Please use WhatsApp");
 }
 
 export default {

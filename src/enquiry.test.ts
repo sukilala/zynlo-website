@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -145,6 +146,55 @@ describe("Content-Security-Policy", () => {
   });
 });
 
+function assetVersion(fileName: string): string {
+  const filePath = path.resolve(import.meta.dirname, "../public", fileName);
+  return createHash("sha256").update(fs.readFileSync(filePath)).digest("hex").slice(0, 12);
+}
+
+function htmlFiles(dir: string): string[] {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  const files: string[] = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...htmlFiles(full));
+    else if (entry.name.endsWith(".html")) files.push(full);
+  }
+  return files;
+}
+
+describe("static assets", () => {
+  it("cache-busts site.css and site.js while keeping the long cache headers", () => {
+    const cssVersion = assetVersion("site.css");
+    const jsVersion = assetVersion("site.js");
+    const publicDir = path.resolve(import.meta.dirname, "../public");
+    const pages = htmlFiles(publicDir);
+    assert.ok(pages.length >= 8, "expected the public HTML pages");
+    for (const page of pages) {
+      const html = fs.readFileSync(page, "utf8");
+      assert.match(html, new RegExp(`href="/site\\.css\\?v=${cssVersion}"`), `${page} should cache-bust site.css`);
+      assert.match(html, new RegExp(`src="/site\\.js\\?v=${jsVersion}"`), `${page} should cache-bust site.js`);
+      assert.equal(html.includes('href="/site.css"'), false, `${page} still references unversioned site.css`);
+      assert.equal(html.includes('src="/site.js"'), false, `${page} still references unversioned site.js`);
+    }
+
+    const workerSource = fs.readFileSync(path.resolve(import.meta.dirname, "index.ts"), "utf8");
+    assert.match(workerSource, new RegExp(`href="/site\\.css\\?v=${cssVersion}"`));
+
+    const headersText = fs.readFileSync(path.join(publicDir, "_headers"), "utf8");
+    assert.match(headersText, /\/\*\.css\n {2}Cache-Control: public, max-age=86400, stale-while-revalidate=604800/);
+    assert.match(headersText, /\/\*\.js\n {2}Cache-Control: public, max-age=86400, stale-while-revalidate=604800/);
+  });
+
+  it("keeps a native FAQ marker and readable primary hover contrast", () => {
+    const css = fs.readFileSync(path.resolve(import.meta.dirname, "../public/site.css"), "utf8");
+    assert.equal(css.includes("list-style: none"), false);
+    assert.equal(css.includes("::-webkit-details-marker"), false);
+    assert.match(css, /\.faq-item summary::marker/);
+    assert.match(css, /\.prose a\.btn-primary:hover,\s*\.prose a\.btn-primary:focus-visible \{ color: #111; \}/);
+    assert.match(css, /\.mobile-menu \.btn-primary:hover,\s*\.mobile-menu \.btn-primary:focus-visible \{ color: #111; \}/);
+  });
+});
+
 describe("POST /api/enquiry", () => {
   it("accepts a phone-only enquiry past validation", async () => {
     const response = await worker.fetch(
@@ -164,5 +214,28 @@ describe("POST /api/enquiry", () => {
     const payload = await response.json() as { ok: boolean; error?: string };
     assert.equal(payload.ok, false);
     assert.equal((payload.error ?? "").includes("phone or email"), false);
+  });
+
+  it("tells a no-JavaScript visitor to use WhatsApp when delivery fails", async () => {
+    const response = await worker.fetch(
+      new Request("https://www.zynlo.lk/api/enquiry", {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          name: "Amelia Clarke",
+          company: "Northshore Solar",
+          phone: "+94 72 358 9231",
+          hp: "",
+        }),
+      }),
+      {} as Env,
+    );
+    assert.equal(response.status, 503);
+    const html = await response.text();
+    assert.match(html, /<h1>Please use WhatsApp<\/h1>/);
+    assert.match(html, /Use WhatsApp and include your name, company, and what you need/);
+    assert.match(html, /href="https:\/\/wa\.me\/94723589231"/);
+    assert.equal(html.includes("Please email us directly"), false);
+    assert.equal(html.includes("hello@zynlo.lk"), false);
   });
 });
