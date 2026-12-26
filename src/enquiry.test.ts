@@ -338,6 +338,46 @@ describe("Turnstile", () => {
     assert.equal(html.includes("Please complete the verification check"), false);
   });
 
+  it("asks a native form post to retry when a Turnstile token fails", async () => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+        return new Response(JSON.stringify({ success: false, "error-codes": ["timeout-or-duplicate"] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    }) as typeof fetch;
+
+    try {
+      const response = await worker.fetch(
+        new Request("https://www.zynlo.lk/api/enquiry", {
+          method: "POST",
+          headers: {
+            "content-type": "application/x-www-form-urlencoded",
+            origin: "https://www.zynlo.lk",
+          },
+          body: new URLSearchParams({
+            name: "Amelia Clarke",
+            company: "Northshore Solar",
+            phone: "+94 72 358 9231",
+            hp: "",
+            "cf-turnstile-response": "expired-token",
+          }),
+        }) as Parameters<NonNullable<typeof worker.fetch>>[0],
+        { TURNSTILE_SECRET_KEY: "test-secret" } as Env,
+      );
+      assert.equal(response.status, 400);
+      const html = await response.text();
+      assert.match(html, /<h1>Check the form<\/h1>/);
+      assert.match(html, /Please complete the verification check and try again/);
+      assert.equal(html.includes("needs JavaScript"), false);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   it("rejects a failed token after Siteverify", async () => {
     const calls: { url: string; body: string }[] = [];
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {

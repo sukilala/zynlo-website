@@ -190,16 +190,19 @@ async function handleEnquiry(request: Request, env: Env): Promise<Response> {
 
   const turnstileSecret = env.TURNSTILE_SECRET_KEY?.trim();
   if (turnstileSecret) {
-    const verified = await verifyTurnstile(request, turnstileSecret, turnstileToken(fields));
+    const token = turnstileToken(fields);
+    const verified = await verifyTurnstile(request, turnstileSecret, token);
     if (!verified) {
       log("turnstile");
-      if (wantsJson(request)) return fail(request, 400, TURNSTILE_ERROR, "Check the form");
-      return fail(
-        request,
-        400,
-        "This form needs JavaScript for the verification check. Use WhatsApp and include your name, company, and what you need.",
-        "Please use WhatsApp",
-      );
+      if (!wantsJson(request) && !token) {
+        return fail(
+          request,
+          400,
+          "This form needs JavaScript for the verification check. Use WhatsApp and include your name, company, and what you need.",
+          "Please use WhatsApp",
+        );
+      }
+      return fail(request, 400, TURNSTILE_ERROR, "Check the form");
     }
   }
 
