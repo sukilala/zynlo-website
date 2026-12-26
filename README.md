@@ -28,11 +28,14 @@ Copy `.dev.vars.example` to `.dev.vars` if you want local sends to reach Resend.
 
 ## Enquiry email
 
-`ENQUIRY_TO` and `ENQUIRY_FROM` are plain vars in `wrangler.jsonc`. The API key is a secret:
+`ENQUIRY_TO` and `ENQUIRY_FROM` are plain vars in `wrangler.jsonc`. The API key and Turnstile secret are Worker secrets:
 
 ```bash
 npx wrangler secret put RESEND_API_KEY
+npx wrangler secret put TURNSTILE_SECRET_KEY
 ```
+
+`POST /api/enquiry` checks the Turnstile token when `TURNSTILE_SECRET_KEY` is set. Leave that secret unset in local development to skip verification.
 
 In Resend, verify the `zynlo.lk` domain so `Zynlo Website <hello@zynlo.lk>` is allowed to send. Until that secret is set, the site still deploys and the form falls back to `hello@zynlo.lk` and WhatsApp.
 
