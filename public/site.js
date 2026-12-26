@@ -31,6 +31,27 @@
     });
   }
 
+  function turnstileToken(form) {
+    var field = form.querySelector('[name="cf-turnstile-response"]');
+    if (field && field.value) return field.value;
+    if (window.turnstile && typeof window.turnstile.getResponse === "function") {
+      try {
+        return window.turnstile.getResponse() || "";
+      } catch (e) {
+        return "";
+      }
+    }
+    return "";
+  }
+
+  function resetTurnstile(form) {
+    if (!window.turnstile || typeof window.turnstile.reset !== "function") return;
+    var widget = form.querySelector(".cf-turnstile");
+    try {
+      window.turnstile.reset(widget || undefined);
+    } catch (e) {}
+  }
+
   var audit = document.getElementById("auditForm");
   if (audit) {
     audit.addEventListener("submit", function (event) {
@@ -44,6 +65,7 @@
       var messageEl = document.getElementById("message");
       var message = messageEl ? messageEl.value.trim() : "";
       var err = document.getElementById("formErr");
+      var button = audit.querySelector("button[type=submit]");
       if (!name || !company || (!email && !phone)) {
         err.hidden = false;
         err.textContent = "Please add your name, company, and a phone or email.";
@@ -59,12 +81,49 @@
         err.textContent = "Enter a valid phone number.";
         return;
       }
+      var token = turnstileToken(audit);
+      if (!token) {
+        err.hidden = false;
+        err.textContent = "Please complete the verification check and try again.";
+        return;
+      }
       err.hidden = true;
-      var text = "Hi Zynlo, I would like a free Lost Revenue Audit.\nName: " + name + "\nCompany: " + company;
-      if (email) text += "\nEmail: " + email;
-      if (phone) text += "\nPhone: " + phone;
-      if (message) text += "\nMessage: " + message;
-      window.open("https://wa.me/94723589231?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+      if (button) button.disabled = true;
+      var popup = window.open("about:blank", "_blank");
+      if (popup) popup.opener = null;
+      fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ intent: "audit", "cf-turnstile-response": token })
+      }).then(function (response) {
+        return response.json().catch(function () { return { ok: false }; }).then(function (payload) {
+          return { response: response, payload: payload };
+        });
+      }).then(function (result) {
+        if (button) button.disabled = false;
+        resetTurnstile(audit);
+        if (result.payload && result.payload.ok) {
+          var text = "Hi Zynlo, I would like a free Lost Revenue Audit.\nName: " + name + "\nCompany: " + company;
+          if (email) text += "\nEmail: " + email;
+          if (phone) text += "\nPhone: " + phone;
+          if (message) text += "\nMessage: " + message;
+          var url = "https://wa.me/94723589231?text=" + encodeURIComponent(text);
+          if (popup && !popup.closed) popup.location = url;
+          else window.location.href = url;
+          return;
+        }
+        if (popup && !popup.closed) popup.close();
+        err.hidden = false;
+        err.textContent = (result.response.status === 400 && result.payload && result.payload.error)
+          ? result.payload.error
+          : "Please complete the verification check and try again.";
+      }).catch(function () {
+        if (button) button.disabled = false;
+        resetTurnstile(audit);
+        if (popup && !popup.closed) popup.close();
+        err.hidden = false;
+        err.textContent = "Please complete the verification check and try again.";
+      });
     });
   }
 
@@ -91,7 +150,8 @@
         company: document.getElementById("company").value.trim(),
         audience: audienceEl ? audienceEl.value : "",
         message: messageEl ? messageEl.value.trim() : "",
-        hp: document.getElementById("hp").value
+        hp: document.getElementById("hp").value,
+        "cf-turnstile-response": turnstileToken(enquiry)
       };
       if (!data.name || !data.company || (!data.email && !data.phone)) {
         err.hidden = false;
@@ -125,6 +185,7 @@
           ok.hidden = false;
           return;
         }
+        resetTurnstile(enquiry);
         if (result.response.status === 400 && result.payload && result.payload.error) {
           err.hidden = false;
           err.textContent = result.payload.error;
@@ -133,6 +194,7 @@
         fallback.hidden = false;
       }).catch(function () {
         button.disabled = false;
+        resetTurnstile(enquiry);
         fallback.hidden = false;
       });
     });

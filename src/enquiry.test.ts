@@ -133,8 +133,9 @@ describe("Content-Security-Policy", () => {
     const match = headersText.match(/Content-Security-Policy:\s*(.+)/);
     assert.ok(match, "public/_headers should define Content-Security-Policy");
     const csp = match[1].trim();
-    assert.match(csp, /script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
-    assert.match(csp, /connect-src 'self' https:\/\/cloudflareinsights\.com;/);
+    assert.match(csp, /script-src 'self' https:\/\/static\.cloudflareinsights\.com https:\/\/challenges\.cloudflare\.com;/);
+    assert.match(csp, /connect-src 'self' https:\/\/cloudflareinsights\.com https:\/\/challenges\.cloudflare\.com;/);
+    assert.match(csp, /frame-src https:\/\/challenges\.cloudflare\.com;/);
     assert.match(csp, /default-src 'self';/);
     assert.match(csp, /frame-ancestors 'none';/);
 
@@ -273,5 +274,201 @@ describe("POST /api/enquiry", () => {
     assert.match(html, /href="https:\/\/wa\.me\/94723589231"/);
     assert.equal(html.includes("Please email us directly"), false);
     assert.equal(html.includes("hello@zynlo.lk"), false);
+  });
+});
+
+describe("Turnstile", () => {
+  const originalFetch = globalThis.fetch;
+
+  function enquiryRequest(body: Record<string, string>, headers: Record<string, string> = {}) {
+    return new Request("https://www.zynlo.lk/api/enquiry", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+        origin: "https://www.zynlo.lk",
+        ...headers,
+      },
+      body: JSON.stringify(body),
+    }) as Parameters<NonNullable<typeof worker.fetch>>[0];
+  }
+
+  it("skips verification when TURNSTILE_SECRET_KEY is not set", async () => {
+    const response = await worker.fetch(enquiryRequest(valid), {} as Env);
+    assert.equal(response.status, 503);
+    const payload = await response.json() as { ok: boolean };
+    assert.equal(payload.ok, false);
+  });
+
+  it("rejects a missing token with a 400 JSON error", async () => {
+    const response = await worker.fetch(enquiryRequest(valid), { TURNSTILE_SECRET_KEY: "test-secret" } as Env);
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), {
+      ok: false,
+      error: "Please complete the verification check and try again.",
+    });
+  });
+
+  it("tells a no-JavaScript visitor to use WhatsApp when verification cannot run", async () => {
+    const uk = fs.readFileSync(path.resolve(import.meta.dirname, "../public/uk/index.html"), "utf8");
+    assert.match(uk, /Without JavaScript, use WhatsApp and include your name, company, and a phone or email/);
+    assert.equal(uk.includes("This form still sends if JavaScript is off"), false);
+
+    const response = await worker.fetch(
+      new Request("https://www.zynlo.lk/api/enquiry", {
+        method: "POST",
+        headers: {
+          "content-type": "application/x-www-form-urlencoded",
+          origin: "https://www.zynlo.lk",
+        },
+        body: new URLSearchParams({
+          name: "Amelia Clarke",
+          company: "Northshore Solar",
+          phone: "+94 72 358 9231",
+          hp: "",
+        }),
+      }) as Parameters<NonNullable<typeof worker.fetch>>[0],
+      { TURNSTILE_SECRET_KEY: "test-secret" } as Env,
+    );
+    assert.equal(response.status, 400);
+    const html = await response.text();
+    assert.match(html, /<h1>Please use WhatsApp<\/h1>/);
+    assert.match(html, /Use WhatsApp and include your name, company, and what you need/);
+    assert.match(html, /href="https:\/\/wa\.me\/94723589231"/);
+    assert.equal(html.includes("Please complete the verification check"), false);
+  });
+
+  it("asks a native form post to retry when a Turnstile token fails", async () => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+        return new Response(JSON.stringify({ success: false, "error-codes": ["timeout-or-duplicate"] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    }) as typeof fetch;
+
+    try {
+      const response = await worker.fetch(
+        new Request("https://www.zynlo.lk/api/enquiry", {
+          method: "POST",
+          headers: {
+            "content-type": "application/x-www-form-urlencoded",
+            origin: "https://www.zynlo.lk",
+          },
+          body: new URLSearchParams({
+            name: "Amelia Clarke",
+            company: "Northshore Solar",
+            phone: "+94 72 358 9231",
+            hp: "",
+            "cf-turnstile-response": "expired-token",
+          }),
+        }) as Parameters<NonNullable<typeof worker.fetch>>[0],
+        { TURNSTILE_SECRET_KEY: "test-secret" } as Env,
+      );
+      assert.equal(response.status, 400);
+      const html = await response.text();
+      assert.match(html, /<h1>Check the form<\/h1>/);
+      assert.match(html, /Please complete the verification check and try again/);
+      assert.equal(html.includes("needs JavaScript"), false);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("rejects a failed token after Siteverify", async () => {
+    const calls: { url: string; body: string }[] = [];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, body: String(init?.body ?? "") });
+      if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+        return new Response(JSON.stringify({ success: false, "error-codes": ["invalid-input-response"] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    }) as typeof fetch;
+
+    try {
+      const response = await worker.fetch(
+        enquiryRequest(
+          { ...valid, "cf-turnstile-response": "bad-token" },
+          { "CF-Connecting-IP": "203.0.113.10" },
+        ),
+        { TURNSTILE_SECRET_KEY: "test-secret" } as Env,
+      );
+      assert.equal(response.status, 400);
+      assert.deepEqual(await response.json(), {
+        ok: false,
+        error: "Please complete the verification check and try again.",
+      });
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0]?.url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
+      const posted = new URLSearchParams(calls[0]?.body);
+      assert.equal(posted.get("secret"), "test-secret");
+      assert.equal(posted.get("response"), "bad-token");
+      assert.equal(posted.get("remoteip"), "203.0.113.10");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("keeps enquiry validation unchanged after a verified token", async () => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    }) as typeof fetch;
+
+    try {
+      const response = await worker.fetch(
+        enquiryRequest({
+          name: "Amelia Clarke",
+          company: "Northshore Solar",
+          hp: "",
+          "cf-turnstile-response": "good-token",
+        }),
+        { TURNSTILE_SECRET_KEY: "test-secret" } as Env,
+      );
+      assert.equal(response.status, 400);
+      assert.deepEqual(await response.json(), {
+        ok: false,
+        error: "Please add your name, company, and a phone or email.",
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("accepts a verified audit check without sending email", async () => {
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    }) as typeof fetch;
+
+    try {
+      const response = await worker.fetch(
+        enquiryRequest({ intent: "audit", "cf-turnstile-response": "good-token" }),
+        { TURNSTILE_SECRET_KEY: "test-secret" } as Env,
+      );
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { ok: true });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });

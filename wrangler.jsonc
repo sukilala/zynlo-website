@@ -6,6 +6,7 @@
   // www.zynlo.lk is attached in the Cloudflare dashboard. Do not add routes or custom domains here.
   // Apex zynlo.lk should 301 to www.zynlo.lk in the dashboard (Bulk Redirects or a redirect rule), not in this file.
   // RESEND_API_KEY is a Worker secret, not a var: npx wrangler secret put RESEND_API_KEY
+  // TURNSTILE_SECRET_KEY is a Worker secret, not a var: npx wrangler secret put TURNSTILE_SECRET_KEY
   "compatibility_date": "2026-11-17",
   "observability": {
     "enabled": true,

@@ -3,7 +3,11 @@ import { enquiryEmailPayload, validateEnquiry, type Enquiry } from "./enquiry.ts
 const MAX_BODY = 20_000;
 
 const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; upgrade-insecure-requests";
+  "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src https://challenges.cloudflare.com; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; connect-src 'self' https://cloudflareinsights.com https://challenges.cloudflare.com; upgrade-insecure-requests";
+
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const TURNSTILE_TOKEN_MAX = 2048;
+const TURNSTILE_ERROR = "Please complete the verification check and try again.";
 
 const SECURITY = {
   "x-content-type-options": "nosniff",
@@ -51,7 +55,7 @@ function htmlPage(title: string, heading: string, message: string, status: numbe
 <meta name="robots" content="noindex" />
 <title>${title}</title>
 <link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="stylesheet" href="/site.css?v=b681816fcf29" />
+<link rel="stylesheet" href="/site.css?v=a69832cb1bea" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -112,6 +116,30 @@ async function readFields(request: Request): Promise<Record<string, string> | Re
   return fail(request, 415, "We couldn't read that submission.", "Check the form");
 }
 
+function turnstileToken(fields: Record<string, string>): string {
+  return (fields["cf-turnstile-response"] ?? "").trim();
+}
+
+async function verifyTurnstile(request: Request, secret: string, token: string): Promise<boolean> {
+  if (!token || token.length > TURNSTILE_TOKEN_MAX) return false;
+  const body = new URLSearchParams({ secret, response: token });
+  const remoteip = request.headers.get("CF-Connecting-IP")?.trim();
+  if (remoteip) body.set("remoteip", remoteip);
+  try {
+    const response = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) return false;
+    const result: unknown = await response.json();
+    return Boolean(result && typeof result === "object" && "success" in result && result.success === true);
+  } catch {
+    return false;
+  }
+}
+
 async function sendEnquiry(env: Env, value: Enquiry): Promise<"sent" | "missing" | "failed"> {
   const key = env.RESEND_API_KEY?.trim();
   if (!key) return "missing";
@@ -159,6 +187,30 @@ async function handleEnquiry(request: Request, env: Env): Promise<Response> {
 
   const fields = await readFields(request);
   if (fields instanceof Response) return fields;
+
+  const turnstileSecret = env.TURNSTILE_SECRET_KEY?.trim();
+  if (turnstileSecret) {
+    const token = turnstileToken(fields);
+    const verified = await verifyTurnstile(request, turnstileSecret, token);
+    if (!verified) {
+      log("turnstile");
+      if (!wantsJson(request) && !token) {
+        return fail(
+          request,
+          400,
+          "This form needs JavaScript for the verification check. Use WhatsApp and include your name, company, and what you need.",
+          "Please use WhatsApp",
+        );
+      }
+      return fail(request, 400, TURNSTILE_ERROR, "Check the form");
+    }
+  }
+
+  if ((fields.intent ?? "").trim() === "audit") {
+    log("audit_verified");
+    if (wantsJson(request)) return json({ ok: true }, 200);
+    return htmlPage("Audit request | Zynlo", "Thanks. We've got it.", "Continue on WhatsApp to send your audit request.", 200);
+  }
 
   const result = validateEnquiry(fields);
   if (!result.ok) {
