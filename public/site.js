@@ -89,6 +89,8 @@
       }
       err.hidden = true;
       if (button) button.disabled = true;
+      var popup = window.open("about:blank", "_blank");
+      if (popup) popup.opener = null;
       fetch("/api/enquiry", {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
@@ -105,9 +107,12 @@
           if (email) text += "\nEmail: " + email;
           if (phone) text += "\nPhone: " + phone;
           if (message) text += "\nMessage: " + message;
-          window.open("https://wa.me/94723589231?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+          var url = "https://wa.me/94723589231?text=" + encodeURIComponent(text);
+          if (popup && !popup.closed) popup.location = url;
+          else window.location.href = url;
           return;
         }
+        if (popup && !popup.closed) popup.close();
         err.hidden = false;
         err.textContent = (result.response.status === 400 && result.payload && result.payload.error)
           ? result.payload.error
@@ -115,6 +120,7 @@
       }).catch(function () {
         if (button) button.disabled = false;
         resetTurnstile(audit);
+        if (popup && !popup.closed) popup.close();
         err.hidden = false;
         err.textContent = "Please complete the verification check and try again.";
       });
