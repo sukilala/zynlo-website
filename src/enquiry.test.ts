@@ -193,6 +193,26 @@ describe("static assets", () => {
     assert.match(css, /\.prose a\.btn-primary:hover,\s*\.prose a\.btn-primary:focus-visible \{ color: #111; \}/);
     assert.match(css, /\.mobile-menu \.btn-primary:hover,\s*\.mobile-menu \.btn-primary:focus-visible \{ color: #111; \}/);
   });
+
+  it("publishes the approved UK seat prices and drops the old rate-card wording", () => {
+    const uk = fs.readFileSync(path.resolve(import.meta.dirname, "../public/uk/index.html"), "utf8");
+    const terms = fs.readFileSync(path.resolve(import.meta.dirname, "../public/terms/index.html"), "utf8");
+    assert.match(uk, /id="pricing"/);
+    assert.match(uk, /£352\.50/);
+    assert.match(uk, /£705/);
+    assert.match(uk, /per seat \/ two weeks/);
+    assert.match(uk, /per seat \/ month/);
+    assert.match(uk, /Start the pilot/);
+    assert.match(uk, /"price": "352\.50"/);
+    assert.match(uk, /"price": "705"/);
+    assert.match(uk, /"priceCurrency": "GBP"/);
+    assert.equal(uk.includes("no public rate card"), false);
+    assert.equal(uk.includes("Pricing is discussed on the brief"), false);
+    assert.equal(uk.includes("discussed case by case"), false);
+    assert.equal(terms.includes("does not list a figure"), false);
+    assert.match(terms, /£705 per seat per month/);
+    assert.match(terms, /£352\.50 per seat/);
+  });
 });
 
 describe("POST /api/enquiry", () => {

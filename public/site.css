@@ -165,7 +165,7 @@ tr + tr td, thead + tbody tr td { border-top: 1px solid var(--line); }
 .include-list { display: grid; gap: 1rem; max-width: 40rem; color: var(--body); font-size: 1.08rem; padding-left: 1.2rem; }
 .stack-gap { margin-top: 3.5rem; }
 
-.prices { align-items: stretch; }
+.prices, .prices-uk { align-items: stretch; }
 .price { display: flex; flex-direction: column; }
 .plan { color: var(--ink); font-size: 1.15rem; font-weight: 800; margin-bottom: .7rem; }
 .amt {
@@ -174,6 +174,12 @@ tr + tr td, thead + tbody tr td { border-top: 1px solid var(--line); }
 }
 .unit { color: var(--muted); font-size: .95rem; margin: .5rem 0 1rem; }
 .price .blurb { color: var(--body); font-size: .98rem; margin-bottom: 1rem; }
+.price ul {
+  display: grid; gap: .7rem; margin: 0 0 1.75rem; padding-left: 1.2rem;
+  color: var(--body); font-size: .98rem;
+}
+.price .btn-pill { margin-top: auto; align-self: flex-start; }
+.price-note { margin-top: 2.5rem; color: var(--body); max-width: 40rem; }
 .best { margin-top: auto; color: var(--muted); font-size: .95rem; }
 
 .faq-list { display: grid; gap: 1.5rem; }
@@ -255,6 +261,7 @@ footer { background: #08080a; color: #d4d4d8; padding: 4.5rem 1.25rem; }
 @media (max-width: 1023px) {
   .hero-cta { flex-direction: column; align-items: stretch; }
   .hero-cta .btn-pill { width: 100%; }
+  .price .btn-pill { width: 100%; align-self: stretch; }
   .nav-cta-mobile { display: inline-flex; }
   .hero-copy { text-align: left; }
 }

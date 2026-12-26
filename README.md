@@ -9,7 +9,7 @@ The custom domain is attached in the Cloudflare dashboard. `wrangler.jsonc` does
 - `/` brand hub, with routes to the two offers
 - `/about` who Zynlo is, how the Colombo team works, and how to reach us
 - `/case-studies/cc-express` CC Express courier support, July to December 2026
-- `/uk` UK B2B appointment setting (pricing discussed case by case)
+- `/uk` UK B2B appointment setting (£705 per seat per month; two-week pilot £352.50 per seat)
 - `/sl` Sri Lanka 24/7 WhatsApp and call support
 - `/privacy`, `/terms`
 - `/signature-logo.png` logo for an email signature (`https://www.zynlo.lk/signature-logo.png`)
