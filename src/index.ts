@@ -55,7 +55,7 @@ function htmlPage(title: string, heading: string, message: string, status: numbe
 <meta name="robots" content="noindex" />
 <title>${title}</title>
 <link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="stylesheet" href="/site.css?v=b681816fcf29" />
+<link rel="stylesheet" href="/site.css?v=a69832cb1bea" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
