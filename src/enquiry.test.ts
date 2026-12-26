@@ -30,8 +30,29 @@ describe("validateEnquiry", () => {
     if (result.ok && !result.honeypot) assert.equal(result.value.audience, "agency");
   });
 
-  it("rejects a missing message", () => {
+  it("accepts a missing message", () => {
     const result = validateEnquiry({ ...valid, message: "   " });
+    assert.equal(result.ok, true);
+    if (result.ok && !result.honeypot) assert.equal(result.value.message, "");
+  });
+
+  it("accepts a missing audience", () => {
+    const result = validateEnquiry({ ...valid, audience: "" });
+    assert.equal(result.ok, true);
+    if (result.ok && !result.honeypot) assert.equal(result.value.audience, "");
+  });
+
+  it("accepts a phone number in place of email", () => {
+    const result = validateEnquiry({ ...valid, email: "", phone: "+94 72 358 9231" });
+    assert.equal(result.ok, true);
+    if (result.ok && !result.honeypot) {
+      assert.equal(result.value.email, "");
+      assert.equal(result.value.phone, "+94 72 358 9231");
+    }
+  });
+
+  it("rejects a submission with neither email nor phone", () => {
+    const result = validateEnquiry({ ...valid, email: "", phone: "" });
     assert.equal(result.ok, false);
     if (!result.ok) assert.equal(result.status, 400);
   });
@@ -57,6 +78,7 @@ describe("validateEnquiry", () => {
     if (result.ok && !result.honeypot) {
       assert.equal(result.value.name.includes("\n"), false);
       assert.equal(enquiryText(result.value).subject.includes("\n"), false);
+      assert.equal(enquiryText(result.value).subject.includes("—"), false);
     }
   });
 

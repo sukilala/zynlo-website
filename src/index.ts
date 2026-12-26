@@ -57,11 +57,10 @@ function htmlPage(title: string, heading: string, message: string, status: numbe
 <a class="skip" href="#main">Skip to content</a>
 <main id="main" class="page">
   <article class="prose">
-    <p class="kicker">Zynlo</p>
     <h1>${heading}</h1>
     <p>${message}</p>
-    <p><a class="btn-pill btn-primary" href="/uk#pilot">Back to the UK page</a></p>
-    <p>Or email <a href="mailto:hello@zynlo.lk">hello@zynlo.lk</a> or WhatsApp <a href="https://wa.me/94723589231">+94 72 358 9231</a>.</p>
+    <p><a class="btn-pill btn-primary" href="/uk#contact">Back to the UK page</a></p>
+    <p><a class="btn-pill btn-ghost" href="https://wa.me/94723589231">WhatsApp</a></p>
   </article>
 </main>
 </body>
@@ -127,7 +126,7 @@ async function sendEnquiry(env: Env, value: Enquiry): Promise<"sent" | "missing"
       body: JSON.stringify({
         from: env.ENQUIRY_FROM,
         to: [env.ENQUIRY_TO],
-        reply_to: value.email,
+        ...(value.email ? { reply_to: value.email } : {}),
         subject,
         text,
       }),
@@ -186,14 +185,14 @@ async function handleEnquiry(request: Request, env: Env): Promise<Response> {
     return htmlPage(
       "Enquiry sent | Zynlo",
       "Thanks. We've got it.",
-      "We've sent this to the Zynlo team. We'll reply to the work email you entered.",
+      "We've sent this to the Zynlo team. We'll reply using the contact details you entered.",
       200,
     );
   }
 
   const unavailable = delivery === "missing";
   log(unavailable ? "missing_secret" : "delivery_failed");
-  const message = "We couldn't send this from the site just now. Email hello@zynlo.lk or WhatsApp +94 72 358 9231 and include your name, company, and whether you want a 2-week pilot or a 15-minute call.";
+  const message = "We couldn't send this from the site just now. Use WhatsApp and include your name, company, and what you need.";
   return fail(request, unavailable ? 503 : 502, message, "Please email us directly");
 }
 

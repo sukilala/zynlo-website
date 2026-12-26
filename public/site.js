@@ -36,12 +36,14 @@
     audit.addEventListener("submit", function (event) {
       event.preventDefault();
       var name = document.getElementById("name").value.trim();
+      var company = document.getElementById("company").value.trim();
       var phone = document.getElementById("phone").value.trim();
-      var industry = document.getElementById("industry").value.trim();
+      var messageEl = document.getElementById("message");
+      var message = messageEl ? messageEl.value.trim() : "";
       var err = document.getElementById("formErr");
-      if (!name || !phone || !industry) {
+      if (!name || !company || !phone) {
         err.hidden = false;
-        err.textContent = "Please complete all fields.";
+        err.textContent = "Please add your name, company, and phone.";
         return;
       }
       if (phone.replace(/\D/g, "").length < 9) {
@@ -50,10 +52,9 @@
         return;
       }
       err.hidden = true;
-      var text = encodeURIComponent(
-        "Hi Zynlo, I would like a free Lost Revenue Audit.\nName: " + name + "\nWhatsApp: " + phone + "\nIndustry: " + industry
-      );
-      window.open("https://wa.me/94723589231?text=" + text, "_blank", "noopener,noreferrer");
+      var text = "Hi Zynlo, I would like a free Lost Revenue Audit.\nName: " + name + "\nCompany: " + company + "\nWhatsApp: " + phone;
+      if (message) text += "\nMessage: " + message;
+      window.open("https://wa.me/94723589231?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
     });
   }
 
@@ -69,22 +70,32 @@
       ok.hidden = true;
       fallback.hidden = true;
 
+      var emailEl = document.getElementById("email");
+      var phoneEl = document.getElementById("phone");
+      var messageEl = document.getElementById("message");
+      var audienceEl = enquiry.querySelector("input[name=audience]:checked");
       var data = {
         name: document.getElementById("name").value.trim(),
-        email: document.getElementById("email").value.trim(),
+        email: emailEl ? emailEl.value.trim() : "",
+        phone: phoneEl ? phoneEl.value.trim() : "",
         company: document.getElementById("company").value.trim(),
-        audience: (enquiry.querySelector("input[name=audience]:checked") || {}).value || "",
-        message: document.getElementById("message").value.trim(),
+        audience: audienceEl ? audienceEl.value : "",
+        message: messageEl ? messageEl.value.trim() : "",
         hp: document.getElementById("hp").value
       };
-      if (!data.name || !data.email || !data.company || !data.audience || !data.message) {
+      if (!data.name || !data.company || (!data.email && !data.phone)) {
         err.hidden = false;
-        err.textContent = "Please complete every field.";
+        err.textContent = "Please add your name, company, and a phone or email.";
         return;
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) {
+      if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) {
         err.hidden = false;
-        err.textContent = "Enter a work email we can reply to.";
+        err.textContent = "Enter an email we can reply to.";
+        return;
+      }
+      if (data.phone && data.phone.replace(/\D/g, "").length < 9) {
+        err.hidden = false;
+        err.textContent = "Enter a valid phone number.";
         return;
       }
 
