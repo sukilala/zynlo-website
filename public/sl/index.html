@@ -353,11 +353,13 @@
       </div>
       <form class="form" id="auditForm">
         <label for="name">Name</label>
-        <input id="name" name="name" autocomplete="name" />
+        <input id="name" name="name" autocomplete="name" required />
         <label for="company">Company</label>
-        <input id="company" name="company" autocomplete="organization" />
-        <label for="phone">WhatsApp number</label>
-        <input id="phone" name="phone" type="tel" autocomplete="tel" />
+        <input id="company" name="company" autocomplete="organization" required />
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="120" />
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" />
         <label for="message">Message (optional)</label>
         <textarea id="message" name="message" maxlength="2000"></textarea>
         <p class="err" id="formErr" role="alert" hidden></p>
@@ -365,7 +367,7 @@
           <button class="btn-pill btn-primary" type="submit">Request the audit</button>
           <a class="btn-pill btn-ghost" href="https://wa.me/94723589231">WhatsApp</a>
         </div>
-        <noscript><p class="hint">Without JavaScript, use WhatsApp and include your name, company, and number.</p></noscript>
+        <noscript><p class="hint">Without JavaScript, use WhatsApp and include your name, company, and a phone or email.</p></noscript>
       </form>
     </div>
   </section>

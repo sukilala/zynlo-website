@@ -89,3 +89,24 @@ export function enquiryText(value: Enquiry): { subject: string; text: string } {
   lines.push("", "Message:", value.message || "(none)");
   return { subject, text: lines.join("\n") };
 }
+
+export function enquiryEmailPayload(
+  value: Enquiry,
+  from: string,
+  to: string,
+): {
+  from: string;
+  to: string[];
+  reply_to?: string;
+  subject: string;
+  text: string;
+} {
+  const { subject, text } = enquiryText(value);
+  return {
+    from,
+    to: [to],
+    ...(value.email ? { reply_to: value.email } : {}),
+    subject,
+    text,
+  };
+}

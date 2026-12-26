@@ -37,22 +37,32 @@
       event.preventDefault();
       var name = document.getElementById("name").value.trim();
       var company = document.getElementById("company").value.trim();
-      var phone = document.getElementById("phone").value.trim();
+      var emailEl = document.getElementById("email");
+      var phoneEl = document.getElementById("phone");
+      var email = emailEl ? emailEl.value.trim() : "";
+      var phone = phoneEl ? phoneEl.value.trim() : "";
       var messageEl = document.getElementById("message");
       var message = messageEl ? messageEl.value.trim() : "";
       var err = document.getElementById("formErr");
-      if (!name || !company || !phone) {
+      if (!name || !company || (!email && !phone)) {
         err.hidden = false;
-        err.textContent = "Please add your name, company, and phone.";
+        err.textContent = "Please add your name, company, and a phone or email.";
         return;
       }
-      if (phone.replace(/\D/g, "").length < 9) {
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         err.hidden = false;
-        err.textContent = "Enter a valid WhatsApp number.";
+        err.textContent = "Enter an email we can reply to.";
+        return;
+      }
+      if (phone && phone.replace(/\D/g, "").length < 9) {
+        err.hidden = false;
+        err.textContent = "Enter a valid phone number.";
         return;
       }
       err.hidden = true;
-      var text = "Hi Zynlo, I would like a free Lost Revenue Audit.\nName: " + name + "\nCompany: " + company + "\nWhatsApp: " + phone;
+      var text = "Hi Zynlo, I would like a free Lost Revenue Audit.\nName: " + name + "\nCompany: " + company;
+      if (email) text += "\nEmail: " + email;
+      if (phone) text += "\nPhone: " + phone;
       if (message) text += "\nMessage: " + message;
       window.open("https://wa.me/94723589231?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
     });

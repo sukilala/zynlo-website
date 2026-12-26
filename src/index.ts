@@ -1,4 +1,4 @@
-import { enquiryText, validateEnquiry, type Enquiry } from "./enquiry.ts";
+import { enquiryEmailPayload, validateEnquiry, type Enquiry } from "./enquiry.ts";
 
 const MAX_BODY = 20_000;
 
@@ -115,7 +115,6 @@ async function readFields(request: Request): Promise<Record<string, string> | Re
 async function sendEnquiry(env: Env, value: Enquiry): Promise<"sent" | "missing" | "failed"> {
   const key = env.RESEND_API_KEY?.trim();
   if (!key) return "missing";
-  const { subject, text } = enquiryText(value);
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -123,13 +122,7 @@ async function sendEnquiry(env: Env, value: Enquiry): Promise<"sent" | "missing"
         authorization: `Bearer ${key}`,
         "content-type": "application/json",
       },
-      body: JSON.stringify({
-        from: env.ENQUIRY_FROM,
-        to: [env.ENQUIRY_TO],
-        ...(value.email ? { reply_to: value.email } : {}),
-        subject,
-        text,
-      }),
+      body: JSON.stringify(enquiryEmailPayload(value, env.ENQUIRY_FROM, env.ENQUIRY_TO)),
     });
     if (!response.ok) {
       let errorName = "unknown";

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { enquiryText, validateEnquiry } from "./enquiry.ts";
+import { enquiryEmailPayload, enquiryText, validateEnquiry } from "./enquiry.ts";
 import worker from "./index.ts";
 
 const valid = {
@@ -54,7 +54,31 @@ describe("validateEnquiry", () => {
   it("rejects a submission with neither email nor phone", () => {
     const result = validateEnquiry({ ...valid, email: "", phone: "" });
     assert.equal(result.ok, false);
-    if (!result.ok) assert.equal(result.status, 400);
+    if (!result.ok) {
+      assert.equal(result.status, 400);
+      assert.equal(result.error, "Please add your name, company, and a phone or email.");
+    }
+  });
+
+  it("builds a Resend payload for a phone-only enquiry without reply_to", () => {
+    const result = validateEnquiry({ ...valid, email: "", phone: "+94 72 358 9231", message: "" });
+    assert.equal(result.ok, true);
+    if (result.ok && !result.honeypot) {
+      const payload = enquiryEmailPayload(result.value, "Zynlo Website <hello@zynlo.lk>", "hello@zynlo.lk");
+      assert.equal(payload.reply_to, undefined);
+      assert.equal(payload.to[0], "hello@zynlo.lk");
+      assert.match(payload.text, /Phone: \+94 72 358 9231/);
+      assert.equal(payload.text.includes("Email:"), false);
+    }
+  });
+
+  it("sets reply_to when an email is present", () => {
+    const result = validateEnquiry(valid);
+    assert.equal(result.ok, true);
+    if (result.ok && !result.honeypot) {
+      const payload = enquiryEmailPayload(result.value, "Zynlo Website <hello@zynlo.lk>", "hello@zynlo.lk");
+      assert.equal(payload.reply_to, "amelia@northshore.example");
+    }
   });
 
   it("rejects an email without a domain", () => {
@@ -118,5 +142,27 @@ describe("Content-Security-Policy", () => {
       {} as Env,
     );
     assert.equal(response.headers.get("content-security-policy"), csp);
+  });
+});
+
+describe("POST /api/enquiry", () => {
+  it("accepts a phone-only enquiry past validation", async () => {
+    const response = await worker.fetch(
+      new Request("https://www.zynlo.lk/api/enquiry", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          name: "Amelia Clarke",
+          company: "Northshore Solar",
+          phone: "+94 72 358 9231",
+          hp: "",
+        }),
+      }),
+      {} as Env,
+    );
+    assert.equal(response.status, 503);
+    const payload = await response.json() as { ok: boolean; error?: string };
+    assert.equal(payload.ok, false);
+    assert.equal((payload.error ?? "").includes("phone or email"), false);
   });
 });
